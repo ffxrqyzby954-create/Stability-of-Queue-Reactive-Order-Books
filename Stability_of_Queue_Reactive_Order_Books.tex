@@ -1,0 +1,222 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\ifdefined\pdfglyphtounicode
+\IfFileExists{glyphtounicode-cmr.tex}{\input{glyphtounicode-cmr.tex}}{}
+\pdfgentounicode=1
+\fi
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,longtable,calc}
+\usepackage{xspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\ri}{\operatorname{ri}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\co}{\preceq_{\mathrm{cx}}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\SSM}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\NWZ}{Nutz, Wang and Zhang\xspace}
+\newcommand{\sectiontitle}[1]{\section{#1}}
+\newcommand{\AW}{\mathcal{AW}_1}
+
+\newcommand{\NN}{\mathbb N}
+\newcommand{\sig}{\Sigma^0_2}
+\newcommand{\lam}{\lambda}
+\newcommand{\base}{w^{(0)}}
+\hypersetup{pdfauthor={Zhouding Liu},pdftitle={Stability of queue-reactive order books at critical order flow}}
+\title[Stability at critical order flow]{Stability of queue-reactive order books\\ at critical order flow}
+\author{Zhouding Liu}
+\date{December 22, 2026. Preliminary Research Draft --- Version 1.0}
+\subjclass[2020]{Primary 60J80, 60K25. Secondary 03D35, 91G80}
+\keywords{Order book, queue-reactive model, positive recurrence, stationary probability, computability}
+\begin{document}
+\begin{abstract}
+Consider one order queue at a fixed price. Each resting order cancels at rate one, and the arrival rate at depth $n$ is $n+O(1/\log n)$. We construct a family with positive rational arrival rates computable in polynomial time in the bit length of the depth. Every queue is irreducible, nonexplosive and recurrent. Deciding positive recurrence from the rule for arrivals is $\Sigma^0_2$-complete. The same conclusion holds with bounded rates and unit aggregate service. Even on a subfamily known to be positive recurrent, no uniform algorithm estimates the stationary probability of an empty queue to within $1/1000$. The construction changes the invariant weights on widely separated ranges of log depth and leaves the order flow unchanged at every prescribed finite set of depths.
+\end{abstract}
+\maketitle
+
+\section{A question about order flow}
+
+Fix a reference price and a price level. The number of resting orders changes by one at each event. A unit order arrives at rate $\lam_n$ when there are $n$ orders, and each resting order cancels at rate one. Thus the total downward rate is $n$. The question is whether this queue has a stationary probability distribution. In particular, if the rate rule is available at every depth, can one determine stability by a computation guaranteed to terminate?
+
+Queue-reactive models describe order flow by rates conditional on the book state \cite{HLR}. Huang and Rosenbaum \cite{HR} give sufficient conditions for ergodicity in a general Markovian framework. The MathFinLib survey \cite{MF} asks in D20 how far one can go for general state-dependent flow. We address the decision problem when the rate rule is given by a finite program. This distinction matters. There is a classical exact series criterion for one queue, which we recall below. The problem is whether one can always decide convergence of that series from the rates.
+
+Gamarnik \cite{G,GS} established undecidability results for stability and stationary quantities in constrained random walks and queueing systems. In our setting the dynamics have only one spatial coordinate and no scheduling rule. The complexity is in the dependence of the rate on the integer depth. We give an explicit family of such rules with a uniform bound on the deviation from critical flow. The negative result thus concerns the unrestricted use of programmable rates. It does not imply an obstruction for a specified finite-dimensional parametric family.
+
+Write $\NN_0=\{0,1,\ldots\}$. In addition to proportional cancellations we treat constant aggregate service. Use $\beta=1$ for the former and $\beta=0$ for the latter. The generator on finite support tests is
+\[
+ Lf(n)=\lam_n(f(n+1)-f(n))+\mu_n(f(n-1)-f(n)),
+ \quad \mu_n=n^\beta\ (n\ge1),\qquad \mu_0=0 ,
+\]
+omitting the second term at zero. Stability means positive recurrence in continuous time. All chains considered below are irreducible and conservative, so this is equivalent to existence of a stationary probability.
+
+A set of integers is $\sig$ if membership can be expressed as $\exists b\,\forall m\,R(e,b,m)$ with $R$ a decidable predicate on nonnegative integers. Completeness means membership in this class and that every set in the class reduces to it by a computable map of the input. We specify the rate family by a common formula taking the index $e$ of an ordinary deterministic machine. The formula is total for every index. In particular the user of the formula need not verify termination of a supplied program.
+
+\begin{theorem}\label{th:main}
+For each $\beta\in\{0,1\}$ there is an explicit family $(\lam_n(e))_{n\ge0}$ with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The rates are positive rationals computable in time polynomial in the length of the machine description and the binary length of $n+1$.
+\item Each chain is nonexplosive and recurrent. Uniformly in $e$, as $n\to\infty$,
+\[
+ \lam_n(e)=
+ \begin{cases}
+ n+O(1/\log n),&\beta=1,\\
+ 1-1/n+O(1/(n\log n)),&\beta=0 .
+ \end{cases}
+\]
+For $\beta=1$ the arrivals are eventually strictly increasing, with a common starting depth. For $\beta=0$ they are at most one at all depths.
+\item The set of indices of positive recurrent chains is $\sig$-complete. All remaining chains are null recurrent.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{th:prob}
+Even under the promise of positive recurrence there is no algorithm which, given the rate description in Theorem~\ref{th:main}, always returns a rational within $1/1000$ of the stationary empty probability. For every finite depth cutoff, two positive recurrent examples agreeing on all rates up to that cutoff have stationary empty probabilities differing by at least $1/18$.
+\end{theorem}
+
+\section{The construction}
+
+For a strictly positive sequence $w$ with $w_0=1$ set
+\begin{equation}\label{eq:balance}
+ \lam_n=(n+1)^\beta\,\frac{w_{n+1}}{w_n}.
+\end{equation}
+Detailed balance holds with weights $w_n$. If the chain is nonexplosive and recurrent, it is positive recurrent precisely when $Z=\sum_{n\ge0}w_n$ is finite. In that case its stationary probability of zero is $1/Z$. Indeed the balance equations from zero onwards give the unique invariant weights up to scale, and detailed balance for the nonexplosive transition semigroup follows by reversing finite jump paths. For recurrence the elementary hitting test is
+\begin{equation}\label{eq:res}
+ \sum_{n\ge0}\frac{1}{w_n\lam_n}=\infty .
+\end{equation}
+To see this, the probability from $1$ of hitting $M$ before zero is the first summand divided by the sum through $M-1$, by solving the two-boundary harmonic equation for successive differences. A path avoiding zero cannot stay in a finite interval forever, by irreducibility of the jump chain and a uniform positive probability there of reaching a boundary within finitely many steps. This gives \eqref{eq:res}.
+
+\subsection{Depth and log depth}
+For $n\in\NN_0$ put
+\[
+ j=\lfloor\log_2(n+1)\rfloor,\qquad
+ u_n=1+j+\frac{n+1-2^j}{2^j}.
+\]
+In the block $2^j\le n+1<2^{j+1}$ the coordinate $u_n$ ranges from $j+1$ to just below $j+2$, with $u_{n+1}-u_n=2^{-j}$ even at the last step. The harmonic mass of every such block is between $1/2$ and one.
+
+Run machine $e$ from a blank input, and let $E_e$ be the set of steps $s\ge8$ at which it emits a signal. We allow at most one signal per step. A stopped machine is silent forever. For $u\ge1$ define
+\[
+ f_0(u)=u^{-2},\qquad
+ f_s(u)=
+ \begin{cases}
+ u^{-2},&u\le s,\\
+ s^{-2},&s\le u\le s^2,\\
+ s^2u^{-2},&u\ge s^2 .
+ \end{cases}
+\]
+The common values at the endpoints make each function continuous. Set
+\begin{equation}\label{eq:weights}
+ F_e(u)=\sup_{s\in E_e\cup\{0\}}f_s(u),\qquad
+ w_n(e)=\frac{F_e(u_n)}{n+1}.
+\end{equation}
+At $u$ only signals through step $\lfloor u\rfloor$ can matter. Thus evaluating \eqref{eq:balance} requires simulating a machine for only $O(1+\log(n+2))$ steps. All numbers compared are rational with bit lengths bounded by a polynomial in the input size. Computing the dyadic block uses the binary length, and bounded simulation of an explicitly described machine has polynomial overhead. This proves (i).
+
+
+\subsection{Uniform estimates}
+Each $f_s$ is nonincreasing and $u^2 f_s(u)$ is nondecreasing. Taking suprema preserves both properties. As $F_e(1)=1$, we have $w_0=1$, $w_n\le1/(n+1)$ and
+\begin{equation}\label{eq:ratio}
+ \left(\frac{u_n}{u_{n+1}}\right)^2
+ \le \frac{F_e(u_{n+1})}{F_e(u_n)}\le1 .
+\end{equation}
+Here $u_{n+1}-u_n\le2/(n+1)$ and $u_n$ is comparable to $1+\log(n+1)$. The ratio in \eqref{eq:ratio} is therefore $1+O(1/(n\log n))$ uniformly in $e$. Its multiplier in \eqref{eq:balance} is
+\[
+ \frac{(n+1)^{\beta+1}}{n+2}
+  =
+ \begin{cases}
+ n+1/(n+2),&\beta=1,\\
+ 1-1/(n+2),&\beta=0 .
+ \end{cases}
+\]
+This proves the asymptotics and the unit bound for $\beta=0$. For $\beta=1$ the difference $\lam_{n+1}-\lam_n$ tends uniformly to one.
+
+Since $\lam_n\le n+1$ and $\mu_n\le n+1$, starting from $n_0$ the holding times dominate independent unit exponential variables divided at step $k$ by $2(n_0+k+1)$. The sum of these lower bounds diverges almost surely, since their means have divergent sum while their centered versions have summable variances. Thus there is no explosion. Also $w_n\lam_n\le1$ and \eqref{eq:res} proves recurrence. This proves (ii).
+
+\section{When is the invariant measure finite?}
+
+\begin{lemma}\label{lem:signal}
+With no signals the sum $Z_0=\sum_n f_0(u_n)/(n+1)$ is a computable real in $[1,2]$. With finitely many signals the total weight is finite. A signal at step $s\ge8$ increases the mass relative to the no-signal sequence by at least $1/4$ on the blocks with $2s-1\le j\le s^2-2$. Infinitely many signals give infinite mass.
+\end{lemma}
+
+\begin{proof}
+The no-signal mass on block $j$ is bounded by $(j+1)^{-2}$. Thus the sum is at most two, with an effective tail bound from the integral test and computable rational partial sums. For finite $E_e$ let $S=\max(E_e\cup\{1\})$. Then $F_e(u)\le S^2u^{-2}$, which proves finiteness.
+
+On each indicated block $2s\le u_n<s^2$. Hence $F_e(u_n)-f_0(u_n)\ge 3/(4s^2)$. Multiplying by the harmonic mass of each block and counting the blocks gives an increase of at least
+\[
+ (s^2-2s)\,\frac{3}{8s^2}\ \ge\ \frac14 .
+\]
+The increase is measured from the same baseline, irrespective of any other signals. From an infinite signal set select a subsequence with each step larger than the square of the preceding one. The associated block ranges are disjoint, so their lower bounds add.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}(iii)]
+By the lemma and recurrence, stability is equivalent to
+\[
+ \exists b\ \forall s\ge b,\qquad s\notin E_e .
+\]
+The test at each $s$ uses bounded simulation. This gives the upper classification. For completeness let a set of inputs $x$ be specified by $\exists b\,\forall m\,R(x,b,m)$ for any decidable predicate $R$. Construct a machine that at stage $k=0,1,\ldots$ computes
+\[
+ b_k=\min\big(\{b\le k:R(x,b,m)\text{ for every }m\le k\}
+             \cup\{k+1\}\big).
+\]
+After an initial delay of eight steps, emit a signal each time the candidate changes between successive stages. Each stage finishes, although its running time need not be bounded by a polynomial in $k$. If there is a witness, the least witness eventually persists, once all smaller candidates have failed. If there is none, every fixed finite set of candidates eventually fails, so $b_k\to\infty$ and changes infinitely often. The machine description is computable from $x$. The order flow uses actual machine steps, not completed stages. Hence the short simulation bound for a query at depth $n$ is unaffected by the running time of $R$. This gives the desired reduction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:prob}]
+Given any machine and input, use a monitoring machine that emits a single signal if the simulated computation halts and otherwise never signals. Add an arbitrary finite initial delay of at least eight steps. Both possibilities give positive recurrent queues. The no-signal empty probability is $1/Z_0$. With a signal, the empty probability is at most $1/(Z_0+1/4)$, so the gap is at least
+\[
+ \frac{1/4}{Z_0(Z_0+1/4)}\ \ge\ \frac1{18}.
+\]
+Because $Z_0$ is computable, an approximation within $1/1000$ would distinguish these cases and decide the halting problem. Taking the delay larger than $u_{N+1}$ makes all rates through depth $N$ identical. A machine that signals after the delay and a silent machine prove the second assertion.
+\end{proof}
+
+\section{What finite observations can distinguish}
+
+There is a statistical consequence even for continuous observation of the whole queue path, with no sampling error in the event times. Write $\pi_e(0)$ for the stationary empty probability when it exists.
+
+\begin{corollary}\label{cor:stat}
+Fix $T<\infty$ and start the queue at zero. Over the positive recurrent family in Theorem~\ref{th:main}, every estimator $H$ using only the observed path through $T$ satisfies
+\[
+ \sup_e \Pp_e\{|H-\pi_e(0)|\ge 1/40\}\ge\tfrac12.
+\]
+The supremum here is over stable indices only. For testing positive against null recurrence, the larger of the two worst-case error probabilities is at least $1/2$.
+\end{corollary}
+
+\begin{proof}
+The silent queue has a finite maximum depth on $[0,T]$ almost surely by nonexplosion. Choose $N$ so that it exceeds $N$ with probability at most $\eps$. Couple it to a queue with a single delayed signal using identical holding times and directions until exiting $\{0,\ldots,N\}$. Their observed paths agree with probability at least $1-\eps$, whereas the two target probabilities differ by at least $1/18>2/40$. On agreement at least one estimation error is at least $1/40$, also for randomized estimators using shared randomization. The larger error probability is at least $(1-\eps)/2$. Let $\eps$ decrease to zero. For testing use an infinite sequence of signals starting after the delay in the second queue. The same argument applies.
+\end{proof}
+
+These conclusions concern a fixed price level. They extend immediately to a fixed finite book with additional independent positive recurrent queues, for instance queues with unit arrival and per-order cancellation rates. The joint chain then has an invariant probability exactly when the distinguished queue does, by taking products in one direction and the coordinate marginal in the other. Independent observations can also be coupled identically in Corollary~\ref{cor:stat}. Endogenous price changes and periodic resets would change the model. In particular, a uniform drift assumption separating arrivals from service at large depths excludes the critical regime used here.
+
+\begin{thebibliography}{9}
+\bibitem{G} D. Gamarnik, On deciding stability of constrained homogeneous random walks and queueing systems, \emph{Math. Oper. Res.} \textbf{27} (2002), 272--293.
+\bibitem{GS} D. Gamarnik, Computing stationary probability distributions and large deviation rates for constrained random walks. The undecidability results, \href{https://arxiv.org/abs/math/0204268}{arXiv:math/0204268}.
+\bibitem{HLR} W. Huang, C.-A. Lehalle and M. Rosenbaum, Simulating and analyzing order book data: the queue-reactive model, \href{https://arxiv.org/abs/1312.0563}{arXiv:1312.0563}.
+\bibitem{HR} W. Huang and M. Rosenbaum, Ergodicity and diffusivity of Markovian order book models: a general framework, \href{https://arxiv.org/abs/1505.04936}{arXiv:1505.04936}.
+\bibitem{MF} MathFinLib, \href{https://github.com/formal-applied-math/mathfinlib/blob/main/docs/open-problems.md}{Open problems in mathematical finance, earlier survey}, entry D20, accessed December 22, 2026.
+\end{thebibliography}
+\end{document}
